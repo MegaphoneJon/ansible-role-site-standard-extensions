@@ -1,7 +1,3 @@
-- name: Start phasing out civicrm_custom_path - especially for Standalone
-  set_fact:
-    extensions_path: "{{ 'ext' if cms == 'Standalone' else civicrm_custom_path + '/extensions' }}"
-
 - name: git pull
   git:
     repo: "{{ git_repo_url }}"
