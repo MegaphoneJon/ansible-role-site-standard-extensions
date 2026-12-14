@@ -5,7 +5,7 @@
     track_submodules: no
     key_file: "{{ ssh_key_location + '/id_ed25519' if ssh_key_location is defined else omit }}"
     ssh_opts: "{{ '-o UserKnownHostsFile=' + ssh_key_location + '/known_hosts' if ssh_key_location is defined else omit }}"
-  become_user: "{{ run_as_user }}"
+  become_user: "{{ deploy_user }}"
   when: git_repo_url is not none
 
 - name: set git name
@@ -13,8 +13,8 @@
     name: user.name
     repo: "{{ gitroot }}"
     scope: global
-    value: "{{ run_as_user }} on {{ inventory_hostname }}"
-  become_user: "{{ run_as_user }}"
+    value: "{{ deploy_user }} on {{ inventory_hostname }}"
+  become_user: "{{ deploy_user }}"
   when: civicrm == 'Yes' and env == 'Dev'
 
 - name: set git email
@@ -23,7 +23,7 @@
     repo: "{{ gitroot }}"
     scope: global
     value: 'none@megaphonetech.com'
-  become_user: "{{ run_as_user }}"
+  become_user: "{{ deploy_user }}"
   when: civicrm == 'Yes' and env == 'Dev'
 
 - name: Add Megaphone monitoring
@@ -32,7 +32,7 @@
     chdir: "{{ webroot }}"
     creates: "{{ extensions_path }}/com.megaphonetech.monitoring"
   when: civicrm == 'Yes'
-  become_user: "{{ run_as_user }}"
+  become_user: "{{ deploy_user }}"
 
 - name: Enable Megaphone monitoring
   shell: "PATH=$HOME/bin:$PATH;cv en monitoring --refresh"
@@ -46,7 +46,7 @@
   args:
     chdir: "{{ webroot }}"
   register: commit_result
-  become_user: "{{ run_as_user }}"
+  become_user: "{{ deploy_user }}"
   changed_when: commit_result.rc == 0
   failed_when: not(commit_result.rc == 0 or 'nothing to commit, working tree clean' in commit_result.stdout_lines)
   when: civicrm == 'Yes' and env == 'Dev'
@@ -56,7 +56,7 @@
   args:
     chdir: "{{ webroot }}"
     creates: "{{ extensions_path }}/habitat"
-  become_user: "{{ run_as_user }}"
+  become_user: "{{ deploy_user }}"
   when: civicrm == 'Yes' and env == 'Dev'
 
 - name: Enable Habitat
@@ -71,7 +71,7 @@
   args:
     chdir: "{{ webroot }}"
   register: commit_result
-  become_user: "{{ run_as_user }}"
+  become_user: "{{ deploy_user }}"
   changed_when: commit_result.rc == 0
   failed_when: not(commit_result.rc == 0 or 'nothing to commit, working tree clean' in commit_result.stdout_lines)
   when: civicrm == 'Yes' and env == 'Dev'
@@ -81,7 +81,7 @@
   args:
     chdir: "{{ gitroot }}"
     creates: "{{ webroot }}/wp-content/plugins/habitat-wp"
-  become_user: "{{ run_as_user }}"
+  become_user: "{{ deploy_user }}"
   when: cms == 'WordPress' and env == 'Dev'
 
 - name: habitat-wp is on "main" branch
@@ -89,7 +89,7 @@
   args:
     chdir: "{{ gitroot }}"
     creates: "{{ webroot }}/wp-content/plugins/habitat-wp"
-  become_user: "{{ run_as_user }}"
+  become_user: "{{ deploy_user }}"
   when: cms == 'WordPress' and env == 'Dev'
 
 - name: Enable habitat-wp
@@ -102,7 +102,7 @@
   args:
     chdir: "{{ webroot }}"
   register: commit_result
-  become_user: "{{ run_as_user }}"
+  become_user: "{{ deploy_user }}"
   changed_when: commit_result.rc == 0
   failed_when: not(commit_result.rc == 0 or 'nothing to commit, working tree clean' in commit_result.stdout_lines)
   when: cms == 'WordPress' and env == 'Dev'
@@ -112,7 +112,7 @@
   args:
     chdir: "{{ webroot }}"
   register: push_result_addl
-  become_user: "{{ run_as_user }}"
+  become_user: "{{ deploy_user }}"
   when: internal_repo == "1" and (git_repo_push_url is not search("https://")) and civicrm == 'Yes' and env == 'Dev'
   changed_when: push_result_addl.rc == 0 and push_result_addl.stderr != 'Everything up-to-date'
   failed_when: not(push_result_addl.rc == 0)
